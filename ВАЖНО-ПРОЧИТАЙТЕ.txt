@@ -1,0 +1,12 @@
+Файл с GitHub сам не распаковывается. Браузер кладёт архив в папку «Загрузки»:
+
+C:\Users\Имя\Downloads\game-boost-master.zip
+
+Дальше человеку нужно сделать так:
+
+Открыть «Загрузки», щёлкнуть архив правой кнопкой и выбрать «Извлечь все».
+Windows создаст папку C:\Users\Имя\Downloads\game-boost-master.
+Открыть эту папку, щёлкнуть по адресной строке, написать powershell и нажать Enter.
+В появившемся окне выполнить:
+dotnet run -c Release
+Перед этим на компьютере должен стоять .NET 8 SDK (https://dotnet.microsoft.com/ru-ru/download/dotnet/8.0). Без него команда dotnet не запустится: на GitHub лежит исходный код, а не готовый GameBoost.exe.
