@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using MaterialDesignThemes.Wpf;
 
 namespace GameBoost.Services;
 
@@ -35,7 +36,11 @@ public static class ThemeCatalog
         new("ember", "Жар",
             Rgb(0x16, 0x0A, 0x08), Argb(0xD8, 0x2A, 0x14, 0x10), Rgb(0x1C, 0x0E, 0x0C),
             Rgb(0xFF, 0x7A, 0x45), Rgb(0xFF, 0xF4, 0xEE), Rgb(0xC8, 0xA4, 0x98),
-            Rgb(0x5C, 0x32, 0x24), Rgb(0xFF, 0xD6, 0x4A), Argb(0x55, 0xFF, 0x7A, 0x45))
+            Rgb(0x5C, 0x32, 0x24), Rgb(0xFF, 0xD6, 0x4A), Argb(0x55, 0xFF, 0x7A, 0x45)),
+        new("ink", "Чернила",
+            Rgb(0x08, 0x08, 0x08), Argb(0xC8, 0x12, 0x12, 0x12), Rgb(0x0C, 0x0C, 0x0C),
+            Rgb(0xFF, 0xFF, 0xFF), Rgb(0xF5, 0xF5, 0xF5), Rgb(0xB5, 0xB5, 0xB5),
+            Rgb(0xE6, 0xE6, 0xE6), Rgb(0xFF, 0xFF, 0xFF), Argb(0x66, 0xFF, 0xFF, 0xFF))
     ];
 
     public static ThemePalette Find(string? id) =>
@@ -53,6 +58,19 @@ public static class ThemeCatalog
         Set(resources, "Line", theme.Line);
         Set(resources, "Ember", theme.Danger);
         Set(resources, "AccentSoft", theme.AccentSoft);
+        try
+        {
+            var helper = new PaletteHelper();
+            var material = helper.GetTheme();
+            material.SetBaseTheme(BaseTheme.Dark);
+            material.SetPrimaryColor(theme.Accent);
+            material.SetSecondaryColor(theme.Accent);
+            helper.SetTheme(material);
+        }
+        catch
+        {
+            // Кнопки Material остаются на тёмной теме, если палитра ещё не собрана.
+        }
     }
 
     private static void Set(ResourceDictionary resources, string key, Color color)

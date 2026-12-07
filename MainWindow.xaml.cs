@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Management;
+using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -30,12 +32,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private Guid? _savedScheme;
     private bool _sessionActive;
     private bool _busy;
-    private bool _orbHot;
     private bool _suppressSave;
     private bool _uiReady;
     private bool _sensorBusy;
     private bool _closing;
     private int _planTicks = 99;
+    private int _pingTick;
+    private bool _pingBusy;
+    private readonly Queue<double> _cpuHist = new();
+    private readonly Queue<double> _pingHist = new();
     private MachineLoad _lastLoad;
     private SlowSensors _lastSensors;
 
@@ -69,6 +74,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         CloseMarkedBox.IsChecked = _settings.CloseMarked;
         RestoreExitBox.IsChecked = _settings.RestoreOnExit;
         RustProfileBox.IsChecked = _settings.RustProfile;
+        SessionExtrasBox.IsChecked = _settings.SessionExtras;
         GeminiKeyBox.Text = _settings.GeminiKey ?? "";
         if (!string.IsNullOrWhiteSpace(_settings.WallpaperPath))
         {
@@ -87,6 +93,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             await ReloadProcesses();
             ShowCpuRam(_monitor.Read());
+            _ = ReadHardwareNames();
             _uiReady = true;
             Log("Панель обновлена. Стиль, обои, звук и оптимизация — в меню слева.");
         };
@@ -101,6 +108,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             {
                 _planTicks = 0;
                 ShowPlan();
+            }
+
+            if (++_pingTick >= 5)
+            {
+                _pingTick = 0;
+                _ = ReadPing();
             }
         }
         catch
@@ -242,9 +255,39 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _processView?.Refresh();
     }
 
+    private async void Boost_Click(object sender, RoutedEventArgs e) => await RunStart();
+
+    private async void RefreshDash_Click(object sender, RoutedEventArgs e)
+    {
+        Tap();
+        ShowCpuRam(_monitor.Read());
+        ShowPlan();
+        await ReloadProcesses();
+        await ReadPing();
+    }
+
+    private async void PingReset_Click(object sender, RoutedEventArgs e)
+    {
+        Tap();
+        if (MessageBox.Show(this, "Очистить кэш DNS и вернуть автонастройку TCP?", "NEX BOOST", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+        {
+            return;
+        }
+
+        var dns = await Task.Run(() => RustTune.RunTool("ipconfig", "/flushdns"));
+        var tcp = await Task.Run(() => RustTune.RunTool("netsh", "interface tcp set global autotuninglevel=normal"));
+        Log(dns.Code == 0 ? "Кэш DNS очищен." : "DNS очистить не удалось.");
+        Log(tcp.Code == 0 ? "Автонастройка TCP: normal." : "Автонастройку TCP не изменил. Нужны права администратора.");
+    }
+
     private async void Start_Click(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
+        await RunStart();
+    }
+
+    private async Task RunStart()
+    {
         if (_busy)
         {
             return;
@@ -280,6 +323,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             foreach (var note in notes)
             {
                 Log(note);
+            }
+
+            if (_settings.SessionExtras)
+            {
+                var extra = await Task.Run(() => SessionTune.Apply(_settings.GamePath));
+                foreach (var note in extra)
+                {
+                    Log(note);
+                }
             }
 
             var gameName = string.IsNullOrWhiteSpace(_settings.GamePath)
@@ -337,7 +389,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             }
 
             _sessionActive = true;
-            StatusLine.Text = "Сессия идёт";
+            StatusLine.Text = "Компьютер оптимизирован";
             Log("Сессия включена.");
         }
         catch (Exception ex)
@@ -422,6 +474,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private void Theme_Click(object sender, RoutedEventArgs e) => ChooseAppearance(sender, id => _settings.ThemeId = id);
+
+    private void Design_Click(object sender, RoutedEventArgs e) => ChooseAppearance(sender, id => _settings.DesignId = id);
 
     private void Wallpaper_Click(object sender, RoutedEventArgs e) => ChooseAppearance(sender, id => _settings.WallpaperId = id);
 
@@ -520,6 +574,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _settings.CloseMarked = CloseMarkedBox.IsChecked == true;
         _settings.RestoreOnExit = RestoreExitBox.IsChecked == true;
         _settings.RustProfile = RustProfileBox.IsChecked == true;
+        _settings.SessionExtras = SessionExtrasBox.IsChecked == true;
         Tap();
         SaveSettings();
     }
@@ -566,6 +621,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         var powerNote = await Task.Run(RustTune.RevertRuntime);
         Log(powerNote);
+        foreach (var note in await Task.Run(SessionTune.Revert))
+        {
+            Log(note);
+        }
 
         if (_savedScheme is Guid scheme)
         {
@@ -690,6 +749,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         CpuMeter.Value = load.CpuPercent;
         RamLabel.Text = $"{load.RamUsedGb:0.0} / {load.RamTotalGb:0.0} ГБ";
         RamMeter.Value = load.RamPercent;
+        RamHint.Text = $"{load.RamPercent:0}% занято";
+        PushSpark(CpuSpark, _cpuHist, load.CpuPercent);
+        UpdateScore(load);
     }
 
     private void ShowSlow(SlowSensors sensors)
@@ -697,11 +759,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _lastSensors = sensors;
         CpuTempLabel.Text = Degrees(sensors.CpuTemp);
         CpuTempHint.Text = sensors.CpuTempNote;
-        CpuMeter.Foreground = sensors.CpuTemp is >= 85 ? Brushes.White : Brushes.WhiteSmoke;
+        CpuMeter.Foreground = sensors.CpuTemp is >= 85 ? Brushes.OrangeRed : new SolidColorBrush(Color.FromRgb(0x3D, 0xDC, 0x97));
         GpuNameLabel.Text = string.IsNullOrWhiteSpace(sensors.GpuName) ? "видеокарта" : sensors.GpuName;
         GpuLabel.Text = sensors.GpuLoad is null ? "—" : $"{sensors.GpuLoad.Value:0}%";
         GpuMeter.Value = sensors.GpuLoad ?? 0;
-        GpuMeter.Foreground = sensors.GpuTemp is >= 85 ? Brushes.White : Brushes.WhiteSmoke;
+        GpuMeter.Foreground = sensors.GpuTemp is >= 85 ? Brushes.OrangeRed : new SolidColorBrush(Color.FromRgb(0x3E, 0x8B, 0xFF));
         GpuTempLabel.Text = Degrees(sensors.GpuTemp);
         GpuTempHint.Text = sensors.GpuTemp is null ? "нет датчика" : "ядро";
     }
@@ -724,6 +786,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var theme = ThemeCatalog.Find(_settings.ThemeId);
         ThemeCatalog.Apply(theme);
         ThemeTitle.Text = theme.Title;
+        LookLabel.Text = theme.Title;
+        Hole.Visibility = Visibility.Collapsed;
+        WallpaperHost.Visibility = Visibility.Collapsed;
         ImageSource wallpaper;
         if (_settings.WallpaperId == "custom"
             && !string.IsNullOrWhiteSpace(_settings.WallpaperPath)
@@ -760,6 +825,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         UpdateClip();
         PaintOrb();
         Mark(ThemeChoices, theme.Id);
+        Mark(DesignChoices, _settings.DesignId);
         Mark(WallpaperChoices, _settings.WallpaperId);
         Mark(SoundChoices, _settings.SoundId);
         Mark(FrameChoices, _settings.IconFrame);
@@ -785,9 +851,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         MainPage.Visibility = settings ? Visibility.Collapsed : Visibility.Visible;
         SettingsPage.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
-        var soft = (Brush)FindResource("AccentSoft");
-        HomeButton.Background = settings ? Brushes.Transparent : soft;
-        SettingsButton.Background = settings ? soft : Brushes.Transparent;
+        var on = new SolidColorBrush(Color.FromRgb(0x12, 0x3A, 0x2A));
+        HomeButton.Background = settings ? Brushes.Transparent : on;
+        SettingsButton.Background = settings ? on : Brushes.Transparent;
+        HomeButton.Foreground = Brushes.White;
+        SettingsButton.Foreground = Brushes.White;
     }
 
     private void Mark(Panel panel, string id)
@@ -890,45 +958,135 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Tap() => ClickSounds.Play(_settings.SoundId);
 
-    private void Orb_MouseEnter(object sender, MouseEventArgs e)
-    {
-        _orbHot = true;
-        PaintOrb();
-    }
-
-    private void Orb_MouseLeave(object sender, MouseEventArgs e)
-    {
-        _orbHot = false;
-        PaintOrb();
-    }
-
     private void PaintOrb()
     {
-        if (_busy)
+        OrbTitle.Text = _busy ? "…" : "✓";
+        OrbSub.Text = _busy ? "Жди" : "Готово";
+        OrbRing.Background = new SolidColorBrush(Color.FromRgb(0x1F, 0xC7, 0x6A));
+        OrbRing.BorderBrush = OrbRing.Background;
+        OrbTitle.Foreground = Brushes.White;
+        OrbSub.Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0xE0, 0xB0));
+        Orb.IsHitTestVisible = !_busy;
+    }
+
+    private void UpdateScore(MachineLoad load)
+    {
+        var score = 100;
+        if (load.CpuPercent >= 90)
         {
-            OrbTitle.Text = "ЖДИ";
-            OrbSub.Text = "СЕССИЯ";
+            score -= 20;
         }
-        else if (_sessionActive)
+        else if (load.CpuPercent >= 70)
         {
-            OrbTitle.Text = "ЕЩЁ";
-            OrbSub.Text = "ИДЁТ";
-        }
-        else
-        {
-            OrbTitle.Text = "СТАРТ";
-            OrbSub.Text = "СЕССИЯ";
+            score -= 8;
         }
 
-        var accent = Brushes.White;
-        var ink = Brushes.Black;
-        var filled = _busy || _sessionActive || _orbHot;
-        OrbRing.Background = filled ? accent : new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0));
-        OrbRing.BorderBrush = accent;
-        var text = filled ? ink : accent;
-        OrbTitle.Foreground = text;
-        OrbSub.Foreground = text;
-        Orb.IsHitTestVisible = !_busy;
+        if (load.RamPercent >= 90)
+        {
+            score -= 15;
+        }
+
+        if (_lastSensors.CpuTemp is >= 90 || _lastSensors.GpuTemp is >= 88)
+        {
+            score -= 20;
+        }
+
+        if (!_sessionActive)
+        {
+            score -= 8;
+        }
+
+        score = Math.Clamp(score, 0, 100);
+        ScoreValue.Text = score.ToString();
+        ScoreWord.Text = score >= 85 ? "Отлично" : score >= 70 ? "Нормально" : "Нагрузка";
+        var full = Math.PI * 112 / 9;
+        ScoreRing.StrokeDashArray = new DoubleCollection { full * score / 100d, full };
+    }
+
+    private static void PushSpark(System.Windows.Shapes.Polyline line, Queue<double> history, double value)
+    {
+        history.Enqueue(value);
+        while (history.Count > 32)
+        {
+            history.Dequeue();
+        }
+
+        var points = new PointCollection();
+        var index = 0;
+        foreach (var sample in history)
+        {
+            var y = 34 - Math.Clamp(sample, 0, 100) / 100d * 32;
+            points.Add(new Point(index * 7, y));
+            index++;
+        }
+
+        line.Points = points;
+    }
+
+    private async Task ReadPing()
+    {
+        if (_pingBusy)
+        {
+            return;
+        }
+
+        _pingBusy = true;
+        try
+        {
+            using var ping = new Ping();
+            var reply = await ping.SendPingAsync("1.1.1.1", 1200);
+            if (reply.Status == IPStatus.Success)
+            {
+                PingValue.Text = reply.RoundtripTime.ToString();
+                PingLoss.Text = "потери: 0%";
+                PushSpark(PingSpark, _pingHist, Math.Min(reply.RoundtripTime, 100));
+            }
+            else
+            {
+                PingValue.Text = "—";
+                PingLoss.Text = "нет ответа";
+            }
+        }
+        catch
+        {
+            PingValue.Text = "—";
+            PingLoss.Text = "нет ответа";
+        }
+        finally
+        {
+            _pingBusy = false;
+        }
+    }
+
+    private async Task ReadHardwareNames()
+    {
+        string cpu = "процессор";
+        string driver = "драйвер: нет данных";
+        await Task.Run(() =>
+        {
+            try
+            {
+                using var searcher = new ManagementObjectSearcher("SELECT Name FROM Win32_Processor");
+                foreach (var entry in searcher.Get())
+                {
+                    using var item = (ManagementObject)entry;
+                    cpu = item["Name"]?.ToString() ?? cpu;
+                    break;
+                }
+            }
+            catch
+            {
+                // Имя процессора останется общим.
+            }
+
+            var (code, text) = RustTune.RunTool("nvidia-smi", "--query-gpu=driver_version --format=csv,noheader");
+            if (code == 0 && !string.IsNullOrWhiteSpace(text))
+            {
+                driver = "драйвер: " + text.Trim().Split('\n')[0].Trim();
+            }
+        });
+        CpuNameLabel.Text = cpu;
+        GpuDriverLabel.Text = driver;
     }
 
     private static string Degrees(double? value) => value is null ? "—" : $"{value.Value:0}°";
@@ -936,6 +1094,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private static void Normalize(UserSettings settings)
     {
         settings.ThemeId = ThemeCatalog.Find(settings.ThemeId).Id;
+        if (settings.DesignId is not ("hole" or "panels"))
+        {
+            settings.DesignId = "hole";
+        }
         if (settings.WallpaperId is not ("nebula" or "mesh" or "rings" or "custom"))
         {
             settings.WallpaperId = "nebula";

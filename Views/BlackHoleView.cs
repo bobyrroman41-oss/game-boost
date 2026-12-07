@@ -75,7 +75,9 @@ public sealed class BlackHoleView : FrameworkElement
             return;
         }
 
-        context.DrawRectangle(Brushes.Black, null, new Rect(0, 0, width, height));
+        var accent = ResourceColor("Accent", Colors.White);
+        var ink = ResourceColor("Ink", Color.FromRgb(8, 8, 8));
+        context.DrawRectangle(new SolidColorBrush(ink), null, new Rect(0, 0, width, height));
         var time = _last.TotalSeconds;
         foreach (var star in _stars)
         {
@@ -98,15 +100,21 @@ public sealed class BlackHoleView : FrameworkElement
                 var y = Math.Sin(angle) * radius * scale * 0.28;
                 var hot = Math.Pow(Math.Clamp(0.5 + 0.5 * Math.Cos(angle - spin), 0, 1), 1.4);
                 var alpha = (byte)(18 + 150 * hot * (0.45 + depth));
-                var gray = (byte)(150 + 105 * hot);
-                var dot = new SolidColorBrush(Color.FromArgb(alpha, gray, gray, gray));
+                var dot = new SolidColorBrush(Color.FromArgb(alpha, Mix(accent.R, hot), Mix(accent.G, hot), Mix(accent.B, hot)));
                 var size = 1.1 + hot * 2.2;
                 context.DrawEllipse(dot, null, new Point(center.X + x, center.Y + y), size, size);
             }
         }
 
         var shadow = radius * 0.34;
-        context.DrawEllipse(Brushes.Black, new Pen(Brushes.White, 2.2), center, shadow, shadow * 0.92);
-        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(180, 255, 255, 255)), 6), center, shadow * 1.18, shadow * 1.05);
+        context.DrawEllipse(Brushes.Black, new Pen(new SolidColorBrush(accent), 2.2), center, shadow, shadow * 0.92);
+        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(180, accent.R, accent.G, accent.B)), 6), center, shadow * 1.18, shadow * 1.05);
     }
+
+    private static Color ResourceColor(string key, Color fallback)
+    {
+        return Application.Current?.Resources[key] is SolidColorBrush brush ? brush.Color : fallback;
+    }
+
+    private static byte Mix(byte channel, double hot) => (byte)(channel * (0.45 + 0.55 * hot));
 }

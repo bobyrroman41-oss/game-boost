@@ -36,14 +36,20 @@ public static class MachineTune
         var minBattery = onBattery ? 5 : 100;
         var minOk = WriteProcessor("893dee8e-2bef-41e0-89c6-b55d0929964c", minPlugged, minBattery);
         var maxOk = WriteProcessor("bc5038f7-23e0-4960-96da-33abaf5935ec", 100, 100);
-        if (!minOk || !maxOk)
+        var coresOk = WriteProcessor("0cc5b647-c1df-4637-891a-dec35c318583", 100, onBattery ? 5 : 100);
+        var boostOk = WriteProcessor("be337238-0d82-4146-a960-4f3749d470c7", 2, onBattery ? 1 : 2);
+        var preferenceOk = WriteProcessor("36687f9e-e3a5-4dbf-b1dc-15eb381c6863", 0, onBattery ? 50 : 0);
+        var idleOk = WriteProcessor("5d76a2ca-e8c0-402f-a133-2158492d58ad", onBattery ? 0 : 1, 0);
+        var coolOk = WriteProcessor("94d3a615-a899-4ac5-ae2b-e4d8f634367f", 1, 1);
+        var busOk = WriteSetting("501a4d13-42af-4429-9fd1-a8218c268e20", "ee12f906-d277-404b-b6da-e5fa1a576df5", 0, onBattery ? 1 : 0);
+        if (!minOk || !maxOk || !coresOk || !boostOk || !preferenceOk || !idleOk || !coolOk || !busOk)
         {
-            return "Частоту процессора оставил как есть: Windows не приняла настройку.";
+            return "Часть настроек процессора Windows не приняла. Напряжение не менялось.";
         }
 
         return onBattery
-            ? "Ноутбук на батарее: процессор может ускоряться, но не заперт на 100%, чтобы не сажать заряд."
-            : "От сети процессор держится на 100% штатной частоты. Напряжение не повышалось.";
+            ? "На батарее процессор может ускоряться, но ядра не заперты и простой не запрещён, чтобы не сажать заряд."
+            : "От сети включён потолок штатного ускорения: ядра не засыпают, шина PCI Express не экономит питание. Напряжение и память не менялись.";
     }
 
     private static string RaiseGpu(Machine machine)
@@ -62,9 +68,11 @@ public static class MachineTune
         };
     }
 
-    private static bool WriteProcessor(string setting, int plugged, int battery)
+    private static bool WriteProcessor(string setting, int plugged, int battery) =>
+        WriteSetting("54533251-82be-4824-96c1-47b60b740d00", setting, plugged, battery);
+
+    private static bool WriteSetting(string subgroup, string setting, int plugged, int battery)
     {
-        const string subgroup = "54533251-82be-4824-96c1-47b60b740d00";
         var (ac, _) = RustTune.RunTool("powercfg", $"-setacvalueindex SCHEME_CURRENT {subgroup} {setting} {plugged}");
         var (dc, _) = RustTune.RunTool("powercfg", $"-setdcvalueindex SCHEME_CURRENT {subgroup} {setting} {battery}");
         RustTune.RunTool("powercfg", "-setactive SCHEME_CURRENT");

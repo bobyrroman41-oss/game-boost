@@ -14,6 +14,7 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);artifacts-bw/**;publish/**;publish-bw/**;bin-bw/**;obj-bw/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MaterialDesignThemes" Version="5.2.1" />
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="System.Management" Version="10.0.2" />
   </ItemGroup>

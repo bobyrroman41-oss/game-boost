@@ -2,177 +2,300 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:GameBoost.Views"
-        Title="GameBoost"
-        Width="1180"
-        Height="820"
-        MinWidth="1040"
-        MinHeight="720"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="NEX BOOST"
+        Width="1280"
+        Height="840"
+        MinWidth="1100"
+        MinHeight="760"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         ResizeMode="CanResize"
-        Background="{DynamicResource Ink}"
-        Foreground="{DynamicResource Paper}"
+        Background="#071018"
+        Foreground="#E7F2F8"
         FontFamily="Segoe UI"
         TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    <WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
   </WindowChrome.WindowChrome>
+  <Window.Resources>
+    <Style x:Key="Dash" TargetType="Border">
+      <Setter Property="Background" Value="#0E1B27"/>
+      <Setter Property="BorderBrush" Value="#173044"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="18"/>
+      <Setter Property="Padding" Value="16"/>
+    </Style>
+    <Style x:Key="Side" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#D7E6F0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="Margin" Value="16,6,16,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Pill" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Background" Value="#123047"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
 
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="0"/>
+      <ColumnDefinition Width="250"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="56"/>
-      <RowDefinition Height="*"/>
-    </Grid.RowDefinitions>
 
-    <Border Grid.RowSpan="2" Background="Black" Visibility="Collapsed"/>
-    <Image x:Name="EmblemImage" Width="32" Height="32" HorizontalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
-
-    <Grid Grid.Column="1" Background="Black">
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
-        <TextBlock Text="GAMEBOOST" FontFamily="Bahnschrift, Segoe UI" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="Collapsed"/>
-        <TextBlock x:Name="ThemeTitle" Text="Фиолет" Margin="14,3,0,0" FontSize="12" Foreground="White" VerticalAlignment="Center" Visibility="Collapsed"/>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button Content="—" Click="Min_Click" Style="{StaticResource ChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True"/>
-        <Button Content="□" Click="Max_Click" Style="{StaticResource ChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True"/>
-        <Button Content="×" Click="Close_Click" Style="{StaticResource CloseChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True"/>
-      </StackPanel>
-    </Grid>
-
-    <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="Collapsed">
-      <Button x:Name="HomeButton" Click="Home_Click" Style="{StaticResource NavButton}" ToolTip="Главный экран">
-        <StackPanel>
-          <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center"/>
-          <TextBlock Text="ИГРА" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+    <Border Background="#08141C" BorderBrush="#132433" BorderThickness="0,0,1,0">
+      <DockPanel Margin="0,18,0,16">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,0,0,22">
+          <Border Width="42" Height="42" CornerRadius="12" Background="#10261C">
+            <TextBlock Text="N" Foreground="#3DDC97" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="NEX BOOST" FontWeight="SemiBold" FontSize="16"/>
+            <TextBlock Text="локальная панель" Foreground="#7E97A8" FontSize="11"/>
+          </StackPanel>
         </StackPanel>
-      </Button>
-      <Button x:Name="SettingsButton" Click="Settings_Click" Style="{StaticResource NavButton}" ToolTip="Настройки">
+        <Border DockPanel.Dock="Bottom" Margin="16,0,16,0" Background="#0C1A16" CornerRadius="12" Padding="12">
+          <TextBlock TextWrapping="Wrap" Foreground="#8FB9A4" FontSize="12" Text="Всё считается на этом компьютере. Облако не используется."/>
+        </Border>
         <StackPanel>
-          <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center"/>
-          <TextBlock Text="МЕНЮ" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+          <Button x:Name="HomeButton" Click="Home_Click" Style="{StaticResource Side}" Content="Панель"/>
+          <Button x:Name="SettingsButton" Click="Settings_Click" Style="{StaticResource Side}" Content="Настройки"/>
         </StackPanel>
-      </Button>
-    </StackPanel>
+      </DockPanel>
+    </Border>
 
-    <Grid x:Name="MainPage" Grid.Row="1" Grid.Column="1" Background="Black">
-      <views:BlackHoleView/>
+    <Grid Grid.Column="1" Margin="18,10,14,14">
+      <views:BlackHoleView x:Name="Hole" Visibility="Collapsed"/>
       <Border x:Name="WallpaperHost" Visibility="Collapsed"/>
-      <Grid Margin="16">
-        <Grid.Resources>
-          <Style x:Key="Sheet" TargetType="Border">
-            <Setter Property="Background" Value="#C0101010"/>
-            <Setter Property="BorderBrush" Value="#F2F2F2"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10"/>
-          </Style>
-          <Style x:Key="Mono" TargetType="Button">
-            <Setter Property="Background" Value="#111111"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="White"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI"/>
-            <Setter Property="Template">
-              <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                  <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True">
-                      <Setter TargetName="Bd" Property="Background" Value="White"/>
-                      <Setter Property="Foreground" Value="Black"/>
-                    </Trigger>
-                    <Trigger Property="IsEnabled" Value="False">
-                      <Setter Property="Opacity" Value="0.4"/>
-                    </Trigger>
-                  </ControlTemplate.Triggers>
-                </ControlTemplate>
-              </Setter.Value>
-            </Setter>
-          </Style>
-        </Grid.Resources>
+      <Image x:Name="EmblemImage" Width="1" Height="1" Visibility="Collapsed"/>
+      <TextBlock x:Name="ThemeTitle" Visibility="Collapsed"/>
+      <TextBlock x:Name="LookLabel" Visibility="Collapsed"/>
+
+      <Grid x:Name="MainPage">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
+          <RowDefinition Height="196"/>
           <RowDefinition Height="*"/>
-          <RowDefinition Height="250"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="2.2*"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="160"/>
-            <ColumnDefinition Width="52"/>
-          </Grid.ColumnDefinitions>
-          <Border Style="{StaticResource Sheet}" Margin="0,0,8,0">
-            <StackPanel>
-              <TextBlock Text="ИГРА" FontSize="11" Foreground="#BBBBBB"/>
-              <TextBlock x:Name="GameTitle" Text="Игра не выбрана" FontFamily="Bahnschrift, Segoe UI" FontSize="22" Foreground="White"/>
-              <TextBlock x:Name="GamePathText" Text="Укажи exe — он откроется вместе с сессией." Foreground="#AAAAAA" TextWrapping="Wrap" FontSize="12"/>
-            </StackPanel>
-          </Border>
-          <StackPanel Grid.Column="1" Margin="0,0,8,0">
-            <Button Content="ВЫБРАТЬ" Click="Browse_Click" Style="{StaticResource Mono}" Margin="0,0,0,6"/>
-            <Button Content="УДАЛИТЬ" Click="ClearGame_Click" Style="{StaticResource Mono}"/>
+        <Grid Grid.Row="0" Margin="6,0,0,12">
+          <StackPanel>
+            <TextBlock Text="ПАНЕЛЬ NEX BOOST" Foreground="#7E97A8" FontSize="11" FontWeight="SemiBold"/>
+            <TextBlock x:Name="StatusLine" Text="Компьютер ждёт запуска" FontSize="30" FontWeight="SemiBold" Margin="0,2,0,0"/>
+            <TextBlock x:Name="PlanLabel" Text="схема…" Foreground="#8AA3B5" Margin="0,2,0,0"/>
+            <TextBlock x:Name="GameTitle" Text="Игра не выбрана" Foreground="#D5E6F0" Margin="0,6,0,0"/>
+            <TextBlock x:Name="GamePathText" Text="Укажи exe в настройках." Foreground="#7E97A8" FontSize="12"/>
           </StackPanel>
-          <Border Grid.Column="2" Style="{StaticResource Sheet}" Margin="0,0,8,0">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="ВЕРСИЯ" FontSize="11" Foreground="#BBBBBB"/>
-              <TextBlock Text="1.00" FontFamily="Bahnschrift, Segoe UI" FontSize="28" Foreground="White"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <Button Content="Быстрый запуск" Click="Boost_Click" Style="{StaticResource Pill}" Background="#143246"/>
+            <Button Content="Обновить" Click="RefreshDash_Click" Style="{StaticResource Pill}"/>
+            <Button x:Name="RestoreButton" Content="Откат" Click="Restore_Click" Style="{StaticResource Pill}" IsEnabled="False"/>
+            <StackPanel Width="74" Margin="8,0,8,0">
+              <Grid x:Name="Orb" Width="54" Height="54" HorizontalAlignment="Center" MouseLeftButtonUp="Start_Click" Cursor="Hand">
+                <Border x:Name="OrbRing" CornerRadius="27" Background="#1FC76A">
+                  <TextBlock x:Name="OrbTitle" Text="✓" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+              </Grid>
+              <TextBlock x:Name="OrbSub" Text="Готово" Foreground="#8EE0B0" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0"/>
             </StackPanel>
-          </Border>
-          <Button Grid.Column="3" Click="Settings_Click" Style="{StaticResource Mono}" Padding="0" ToolTip="Настройки" VerticalAlignment="Stretch">
-            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18"/>
-          </Button>
+            <Button Content="—" Click="Min_Click" Style="{StaticResource ChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True"/>
+            <Button Content="□" Click="Max_Click" Style="{StaticResource ChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True"/>
+            <Button Content="×" Click="Close_Click" Style="{StaticResource CloseChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True"/>
+          </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1">
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Grid x:Name="Orb" Width="132" Height="132" MouseLeftButtonUp="Start_Click" Cursor="Hand" MouseEnter="Orb_MouseEnter" MouseLeave="Orb_MouseLeave">
-              <Border x:Name="OrbRing" CornerRadius="66" BorderBrush="White" BorderThickness="2" Background="#66000000">
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="1.15*"/>
+            <ColumnDefinition Width="1.25*"/>
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Dash}" Margin="0,0,10,0">
+            <StackPanel>
+              <TextBlock Text="ОЦЕНКА" Foreground="#7E97A8" FontSize="11"/>
+              <Grid Width="112" Height="112" HorizontalAlignment="Center" Margin="0,8,0,0">
+                <Ellipse Stroke="#163044" StrokeThickness="9"/>
+                <Ellipse x:Name="ScoreRing" Stroke="#3DDC97" StrokeThickness="9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5">
+                  <Ellipse.RenderTransform>
+                    <RotateTransform Angle="-90"/>
+                  </Ellipse.RenderTransform>
+                </Ellipse>
                 <StackPanel VerticalAlignment="Center">
-                  <TextBlock x:Name="OrbTitle" Text="СТАРТ" FontFamily="Bahnschrift, Segoe UI" FontSize="26" Foreground="White" HorizontalAlignment="Center"/>
-                  <TextBlock x:Name="OrbSub" Text="СЕССИЯ" FontSize="11" Foreground="White" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="ScoreValue" Text="—" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                  <TextBlock Text="/ 100" Foreground="#7E97A8" HorizontalAlignment="Center" Margin="0,-4,0,0"/>
                 </StackPanel>
-              </Border>
-            </Grid>
-            <TextBlock x:Name="StatusLine" Text="Сессия ещё не начата" Margin="0,10,0,0" HorizontalAlignment="Center" Foreground="White"/>
-            <TextBlock x:Name="PlanLabel" Text="схема…" Margin="0,2,0,8" HorizontalAlignment="Center" Foreground="#CCCCCC" FontSize="12"/>
-            <Button x:Name="RestoreButton" Content="ОТКАТ" Click="Restore_Click" Style="{StaticResource Mono}" HorizontalAlignment="Center" IsEnabled="False" MinWidth="120"/>
-          </StackPanel>
+              </Grid>
+              <TextBlock x:Name="ScoreWord" Text="считаю" Foreground="#3DDC97" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Style="{StaticResource Dash}" Margin="0,0,10,0">
+            <StackPanel>
+              <TextBlock Text="ПРОЦЕССОР" Foreground="#7E97A8" FontSize="11"/>
+              <TextBlock x:Name="CpuLabel" Text="— %" FontSize="32" FontWeight="SemiBold" Margin="0,8,0,0"/>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="CpuTempLabel" Text="—" Foreground="#8AA3B5"/>
+                <TextBlock x:Name="CpuTempHint" Margin="8,0,0,0" Foreground="#8AA3B5" FontSize="12"/>
+              </StackPanel>
+              <ProgressBar x:Name="CpuMeter" Style="{StaticResource Meter}" Foreground="#3DDC97" Margin="0,10,0,6"/>
+              <Polyline x:Name="CpuSpark" Stroke="#3DDC97" StrokeThickness="2" Height="36"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Style="{StaticResource Dash}" Margin="0,0,10,0">
+            <StackPanel>
+              <TextBlock Text="ПАМЯТЬ" Foreground="#7E97A8" FontSize="11"/>
+              <TextBlock x:Name="RamLabel" Text="—" FontSize="26" FontWeight="SemiBold" Margin="0,10,0,8"/>
+              <ProgressBar x:Name="RamMeter" Style="{StaticResource Meter}" Foreground="#3E8BFF" Margin="0,4,0,8"/>
+              <TextBlock x:Name="RamHint" Text="—" Foreground="#8AA3B5"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="3" Style="{StaticResource Dash}">
+            <StackPanel>
+              <TextBlock Text="ВИДЕОКАРТА" Foreground="#7E97A8" FontSize="11"/>
+              <TextBlock x:Name="GpuNameLabel" Text="проверяю" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,8,0,2"/>
+              <TextBlock x:Name="GpuDriverLabel" Text="драйвер: —" Foreground="#8AA3B5" FontSize="12"/>
+              <TextBlock x:Name="GpuLabel" Text="—" FontSize="22" FontWeight="SemiBold" Margin="0,8,0,0"/>
+              <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
+                <TextBlock x:Name="GpuTempLabel" Text="—" Foreground="#8AA3B5"/>
+                <TextBlock x:Name="GpuTempHint" Margin="8,0,0,0" Foreground="#8AA3B5" FontSize="12"/>
+              </StackPanel>
+              <ProgressBar x:Name="GpuMeter" Style="{StaticResource Meter}" Foreground="#3E8BFF"/>
+            </StackPanel>
+          </Border>
         </Grid>
 
         <Grid Grid.Row="2">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="1.15*"/>
+            <ColumnDefinition Width="1.2*"/>
+            <ColumnDefinition Width="0.9*"/>
           </Grid.ColumnDefinitions>
-          <Border Style="{StaticResource Sheet}" Margin="0,0,8,0">
+          <Border Style="{StaticResource Dash}" Margin="0,0,10,0">
             <DockPanel>
-              <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
-                <TextBlock Text="ФОН. ПРОЦЕССЫ" FontSize="11" Foreground="White" VerticalAlignment="Center"/>
-                <TextBlock x:Name="QuietCount" Text="отмечено 0" HorizontalAlignment="Right" Foreground="#BBBBBB" FontSize="11"/>
-              </Grid>
-              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                <Button Content="ФОН" Click="Suggest_Click" Style="{StaticResource Mono}" Margin="0,0,6,0" Padding="8,4"/>
-                <Button Content="СНЯТЬ" Click="ClearChecks_Click" Style="{StaticResource Mono}" Margin="0,0,6,0" Padding="8,4"/>
-                <Button Content="ОБНОВИТЬ" Click="Refresh_Click" Style="{StaticResource Mono}" Padding="8,4"/>
+              <TextBlock DockPanel.Dock="Top" Text="СОСТАВ" Foreground="#E7F2F8" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+              <StackPanel>
+                <TextBlock Text="ПРОЦЕССОР" Foreground="#7E97A8" FontSize="11"/>
+                <TextBlock x:Name="CpuNameLabel" Text="читаю…" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                <TextBlock Text="ВИДЕОКАРТА" Foreground="#7E97A8" FontSize="11"/>
+                <TextBlock Text="{Binding Text, ElementName=GpuNameLabel}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                <TextBlock Text="ПАМЯТЬ" Foreground="#7E97A8" FontSize="11"/>
+                <TextBlock Text="{Binding Text, ElementName=RamLabel}" Margin="0,2,0,0"/>
               </StackPanel>
-              <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
-                <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged"/>
-                <TextBlock x:Name="SearchWatermark" Text="найти процесс" Margin="12,0,0,0" Foreground="#888888" IsHitTestVisible="False" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <Border Grid.Column="1" Style="{StaticResource Dash}" Margin="0,0,10,0">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="ПОСЛЕДНИЕ ДЕЙСТВИЯ" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,8"/>
+              <ListBox x:Name="JournalList" ItemsSource="{Binding Journal}" Background="Transparent" BorderThickness="0" Foreground="#D5E6F0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,3" Foreground="#D5E6F0"/>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+          <Border Grid.Column="2" Style="{StaticResource Dash}">
+            <StackPanel>
+              <TextBlock Text="ПИНГ" FontWeight="SemiBold" FontSize="16"/>
+              <TextBlock Text="1.1.1.1" Foreground="#7E97A8" FontSize="12" Margin="0,4,0,0"/>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock x:Name="PingValue" Text="—" FontSize="36" FontWeight="SemiBold" Foreground="#3DDC97"/>
+                <TextBlock Text="мс" Foreground="#8AA3B5" VerticalAlignment="Bottom" Margin="6,0,0,6"/>
+              </StackPanel>
+              <TextBlock x:Name="PingLoss" Text="потери: —" Foreground="#8AA3B5" Margin="0,0,0,8"/>
+              <Polyline x:Name="PingSpark" Stroke="#3DDC97" StrokeThickness="2" Height="36" Margin="0,0,0,10"/>
+              <Button Content="Сбросить DNS" Click="PingReset_Click" Background="#1FC76A" Foreground="#06210F" FontWeight="SemiBold" Padding="12,10" BorderThickness="0" Cursor="Hand">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                      <ContentPresenter HorizontalAlignment="Center"/>
+                    </Border>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+              <TextBlock TextWrapping="Wrap" Foreground="#7E97A8" FontSize="12" Margin="0,8,0,0" Text="Очищает кэш DNS и возвращает автонастройку TCP. Winsock не сбрасывается: после него нужен перезапуск Windows."/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Background="#071018">
+        <StackPanel MaxWidth="860" HorizontalAlignment="Left" Margin="8,8,8,16">
+          <Button Content="К ПАНЕЛИ" Click="Home_Click" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+          <TextBlock Text="НАСТРОЙКИ" FontFamily="Bahnschrift, Segoe UI" FontSize="28" Margin="0,0,0,6"/>
+          <TextBlock Text="Запуск, фон и внешний вид." Foreground="#8AA3B5" Margin="0,0,0,16"/>
+
+          <Border Background="#0E1B27" BorderBrush="#173044" BorderThickness="1" CornerRadius="18" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="ОПТИМИЗАЦИЯ" Foreground="#3DDC97" Margin="0,0,0,12"/>
+              <CheckBox x:Name="ApplyPowerBox" Content="Включать высокую производительность" Checked="Option_Changed" Unchecked="Option_Changed"/>
+              <CheckBox x:Name="CloseMarkedBox" Content="Закрывать отмеченные программы" Margin="0,8,0,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
+              <CheckBox x:Name="RestoreExitBox" Content="Возвращать схему питания при закрытии окна" Margin="0,8,0,12" Checked="Option_Changed" Unchecked="Option_Changed"/>
+              <CheckBox x:Name="RustProfileBox" Content="Профиль Rust: эффекты, питание видеокарты и процессор" Margin="0,0,0,8" Checked="Option_Changed" Unchecked="Option_Changed"/>
+              <CheckBox x:Name="SessionExtrasBox" Content="Сессия: игровой режим, без записи Xbox, таймер" Margin="0,0,0,8" Checked="Option_Changed" Unchecked="Option_Changed"/>
+              <TextBlock TextWrapping="Wrap" Foreground="#8AA3B5" FontSize="12" Margin="0,0,0,8" Text="Профиль снижает графику Rust, включает DLSS на NVIDIA и поднимает лимит питания карты до потолка драйвера. Напряжение и память не меняются."/>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Button Content="ПРИМЕНИТЬ RUST" Click="ApplyRust_Click" Style="{StaticResource GhostButton}" Margin="0,0,8,0"/>
+                <Button Content="ВЕРНУТЬ ГРАФИКУ" Click="RestoreRust_Click" Style="{StaticResource GhostButton}"/>
+              </StackPanel>
+              <TextBlock Text="Приоритет игры" Foreground="#8AA3B5" Margin="0,4,0,8"/>
+              <StackPanel x:Name="PriorityChoices" Orientation="Horizontal">
+                <Button Tag="high" Content="ВЫСОКИЙ" Click="Priority_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="above" Content="ВЫШЕ ОБЫЧНОГО" Click="Priority_Click" Style="{StaticResource ChoiceButton}"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#0E1B27" BorderBrush="#173044" BorderThickness="1" CornerRadius="18" Padding="16" Margin="0,0,0,12">
+            <DockPanel LastChildFill="True">
+              <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock Text="ФОН" Foreground="#3DDC97" VerticalAlignment="Center"/>
+                <TextBlock x:Name="QuietCount" Text="отмечено 0" HorizontalAlignment="Right" Foreground="#8AA3B5"/>
               </Grid>
-              <Grid>
-                <ListBox x:Name="ProcessList" ItemsSource="{Binding Processes}" Foreground="White">
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Content="Отметить фон" Click="Suggest_Click" Style="{StaticResource Pill}"/>
+                <Button Content="Снять" Click="ClearChecks_Click" Style="{StaticResource Pill}"/>
+                <Button Content="Обновить" Click="Refresh_Click" Style="{StaticResource Pill}"/>
+                <Button Content="Выбрать игру" Click="Browse_Click" Style="{StaticResource Pill}"/>
+                <Button Content="Убрать игру" Click="ClearGame_Click" Style="{StaticResource Pill}"/>
+              </StackPanel>
+              <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged"/>
+                <TextBlock x:Name="SearchWatermark" Text="найти процесс" Margin="12,0,0,0" Foreground="#7E97A8" IsHitTestVisible="False" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid Height="220">
+                <ListBox x:Name="ProcessList" ItemsSource="{Binding Processes}">
                   <ListBox.ItemTemplate>
                     <DataTemplate>
                       <Grid Height="30">
@@ -184,154 +307,81 @@
                         </Grid.ColumnDefinitions>
                         <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" VerticalAlignment="Center" Checked="QuietChanged" Unchecked="QuietChanged"/>
                         <Grid Grid.Column="1" Width="24" Height="24" Clip="{Binding IconClip, RelativeSource={RelativeSource AncestorType=Window}}">
-                          <Border Background="#222222"/>
-                          <TextBlock Text="{Binding Initial}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Foreground="White"/>
+                          <Border Background="#132433"/>
+                          <TextBlock Text="{Binding Initial}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11"/>
                           <Image Source="{Binding Icon}" Width="24" Height="24"/>
                         </Grid>
-                        <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="White"/>
-                        <TextBlock Grid.Column="3" Text="{Binding MemoryLabel}" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas" Foreground="#BBBBBB"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        <TextBlock Grid.Column="3" Text="{Binding MemoryLabel}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                       </Grid>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-                <TextBlock x:Name="EmptyQuiet" Text="Список пуст." Foreground="#BBBBBB" Margin="4,8,0,0" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False"/>
+                <TextBlock x:Name="EmptyQuiet" Text="Список пуст." Foreground="#8AA3B5" Margin="4,8,0,0" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False"/>
               </Grid>
             </DockPanel>
           </Border>
 
-          <Border Grid.Column="1" Style="{StaticResource Sheet}" Margin="0,0,8,0">
+          <Border Background="#0E1B27" BorderBrush="#173044" BorderThickness="1" CornerRadius="18" Padding="16">
             <StackPanel>
-              <TextBlock Text="ОБЩИЙ СТАТУС" FontSize="11" Foreground="White" Margin="0,0,0,8"/>
-              <TextBlock Text="ПРОЦЕССОР" FontSize="11" Foreground="#BBBBBB"/>
-              <TextBlock x:Name="CpuLabel" Text="— %" FontFamily="Bahnschrift, Segoe UI" FontSize="22" Foreground="White"/>
-              <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                <TextBlock x:Name="CpuTempLabel" Text="—" FontFamily="Consolas" Foreground="White"/>
-                <TextBlock x:Name="CpuTempHint" Margin="8,0,0,0" FontSize="11" Foreground="#BBBBBB"/>
-              </StackPanel>
-              <ProgressBar x:Name="CpuMeter" Style="{StaticResource Meter}" Margin="0,0,0,8"/>
-              <TextBlock Text="ПАМЯТЬ" FontSize="11" Foreground="#BBBBBB"/>
-              <TextBlock x:Name="RamLabel" Text="—" FontFamily="Bahnschrift, Segoe UI" FontSize="16" Foreground="White" Margin="0,0,0,4"/>
-              <ProgressBar x:Name="RamMeter" Style="{StaticResource Meter}" Margin="0,0,0,8"/>
-              <TextBlock Text="ВИДЕОКАРТА" FontSize="11" Foreground="#BBBBBB"/>
-              <TextBlock x:Name="GpuNameLabel" Text="проверяю" FontSize="12" Foreground="#BBBBBB" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="GpuLabel" Text="—" FontFamily="Bahnschrift, Segoe UI" FontSize="22" Foreground="White"/>
-              <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                <TextBlock x:Name="GpuTempLabel" Text="—" FontFamily="Consolas" Foreground="White"/>
-                <TextBlock x:Name="GpuTempHint" Margin="8,0,0,0" FontSize="11" Foreground="#BBBBBB"/>
-              </StackPanel>
-              <ProgressBar x:Name="GpuMeter" Style="{StaticResource Meter}" Margin="0,0,0,8"/>
-              <Button Content="ДИАГНОСТИКА" Click="Diagnose_Click" Style="{StaticResource Mono}" HorizontalAlignment="Left"/>
-            </StackPanel>
-          </Border>
-
-          <Border Grid.Column="2" Style="{StaticResource Sheet}">
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="ПОДРОБНЫЙ ЖУРНАЛ" FontSize="11" Foreground="White" Margin="0,0,0,8"/>
-              <ListBox x:Name="JournalList" ItemsSource="{Binding Journal}" FontFamily="Consolas" FontSize="12" Foreground="White">
-                <ListBox.ItemTemplate>
-                  <DataTemplate>
-                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" Foreground="White"/>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-            </DockPanel>
-          </Border>
-        </Grid>
-      </Grid>
-    </Grid>
-
-    <ScrollViewer x:Name="SettingsPage" Grid.Row="1" Grid.Column="1" Margin="18,12,18,16" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-      <StackPanel MaxWidth="860" HorizontalAlignment="Left">
-        <Button Content="К ИГРЕ" Click="Home_Click" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
-        <TextBlock Text="НАСТРОЙКИ" FontFamily="Bahnschrift, Segoe UI" FontSize="28" Margin="0,0,0,6"/>
-        <TextBlock Text="Оптимизация сессии и внешний вид главного экрана." Foreground="{DynamicResource Moss}" Margin="0,0,0,16"/>
-
-        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
-          <StackPanel>
-            <TextBlock Text="ОПТИМИЗАЦИЯ" FontSize="12" Foreground="{DynamicResource Accent}" Margin="0,0,0,12"/>
-            <CheckBox x:Name="ApplyPowerBox" Content="Включать высокую производительность" Checked="Option_Changed" Unchecked="Option_Changed"/>
-            <CheckBox x:Name="CloseMarkedBox" Content="Закрывать отмеченные программы" Margin="0,8,0,0" Checked="Option_Changed" Unchecked="Option_Changed"/>
-            <CheckBox x:Name="RestoreExitBox" Content="Возвращать схему питания при закрытии окна" Margin="0,8,0,12" Checked="Option_Changed" Unchecked="Option_Changed"/>
-            <CheckBox x:Name="RustProfileBox" Content="Профиль Rust: эффекты, питание видеокарты и процессор" Margin="0,0,0,8" Checked="Option_Changed" Unchecked="Option_Changed"/>
-            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Moss}" FontSize="12" Margin="0,0,0,8"
-                       Text="На скрине кадр упирается и в процессор, и в видеокарту. Профиль убирает облака, размытие, засветку и лишнюю траву, включает DLSS Performance и поднимает лимит питания карты до потолка драйвера. Напряжение и частоту памяти он не меняет."/>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-              <Button Content="ПРИМЕНИТЬ RUST" Click="ApplyRust_Click" Style="{StaticResource GhostButton}" Margin="0,0,8,0"/>
-              <Button Content="ВЕРНУТЬ ГРАФИКУ" Click="RestoreRust_Click" Style="{StaticResource GhostButton}"/>
-            </StackPanel>
-            <TextBlock Text="Приоритет игры" Foreground="{DynamicResource Moss}" Margin="0,4,0,8"/>
-            <StackPanel x:Name="PriorityChoices" Orientation="Horizontal">
-              <Button Tag="high" Content="ВЫСОКИЙ" Click="Priority_Click" Style="{StaticResource ChoiceButton}"/>
-              <Button Tag="above" Content="ВЫШЕ ОБЫЧНОГО" Click="Priority_Click" Style="{StaticResource ChoiceButton}"/>
-            </StackPanel>
-          </StackPanel>
-        </Border>
-
-        <Border Style="{StaticResource Card}">
-          <StackPanel>
-            <TextBlock Text="ИНТЕРФЕЙС" FontSize="12" Foreground="{DynamicResource Accent}" Margin="0,0,0,12"/>
-            <TextBlock Text="Стиль" Foreground="{DynamicResource Moss}" Margin="0,0,0,8"/>
-            <WrapPanel x:Name="ThemeChoices" Margin="0,0,0,8">
-              <Button Tag="violet" Content="Фиолет" Click="Theme_Click" Style="{StaticResource ChoiceButton}" Background="#2A1548" Foreground="White"/>
-              <Button Tag="field" Content="Поле" Click="Theme_Click" Style="{StaticResource ChoiceButton}" Background="#D6FF4A" Foreground="#12180E"/>
-              <Button Tag="ice" Content="Лёд" Click="Theme_Click" Style="{StaticResource ChoiceButton}" Background="#123246" Foreground="White"/>
-              <Button Tag="ember" Content="Жар" Click="Theme_Click" Style="{StaticResource ChoiceButton}" Background="#3A1812" Foreground="White"/>
-            </WrapPanel>
-
-            <TextBlock Text="Обои главного экрана" Foreground="{DynamicResource Moss}" Margin="0,4,0,8"/>
-            <WrapPanel x:Name="WallpaperChoices">
-              <Button Tag="nebula" Content="Туман" Click="Wallpaper_Click" Style="{StaticResource ChoiceButton}" Background="#3B1764"/>
-              <Button Tag="mesh" Content="Сетка" Click="Wallpaper_Click" Style="{StaticResource ChoiceButton}" Background="#102033"/>
-              <Button Tag="rings" Content="Кольца" Click="Wallpaper_Click" Style="{StaticResource ChoiceButton}" Background="#2A1030"/>
-            </WrapPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-              <Button Content="СВОЙ ФАЙЛ" Click="WallpaperFile_Click" Style="{StaticResource GhostButton}" Margin="0,0,10,0"/>
-              <TextBlock x:Name="WallpaperFileName" Text="файл не выбран" VerticalAlignment="Center" Foreground="{DynamicResource Moss}"/>
-            </StackPanel>
-
-            <TextBlock Text="Звук нажатия" Foreground="{DynamicResource Moss}" Margin="0,4,0,8"/>
-            <WrapPanel x:Name="SoundChoices" Margin="0,0,0,8">
-              <Button Tag="off" Content="Тихо" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
-              <Button Tag="click" Content="Щелчок" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
-              <Button Tag="tone" Content="Тон" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
-              <Button Tag="pulse" Content="Пульс" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
-            </WrapPanel>
-
-            <TextBlock Text="Иконки программ" Foreground="{DynamicResource Moss}" Margin="0,4,0,8"/>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-              <WrapPanel x:Name="FrameChoices" VerticalAlignment="Center">
-                <Button Tag="round" Content="Скругление" Click="Frame_Click" Style="{StaticResource ChoiceButton}"/>
-                <Button Tag="circle" Content="Круг" Click="Frame_Click" Style="{StaticResource ChoiceButton}"/>
-                <Button Tag="sharp" Content="Квадрат" Click="Frame_Click" Style="{StaticResource ChoiceButton}"/>
+              <TextBlock Text="ВИД" Foreground="#3DDC97" Margin="0,0,0,12"/>
+              <WrapPanel x:Name="DesignChoices" Margin="0,0,0,8">
+                <Button Tag="hole" Content="Чёрная дыра" Click="Design_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="panels" Content="Обои" Click="Design_Click" Style="{StaticResource ChoiceButton}"/>
               </WrapPanel>
-              <Grid Width="28" Height="28" Margin="8,0,0,8" Clip="{Binding IconClip, RelativeSource={RelativeSource AncestorType=Window}}">
-                <Image x:Name="FramePreview" Width="28" Height="28"/>
-              </Grid>
+              <WrapPanel x:Name="ThemeChoices" Margin="0,0,0,8">
+                <Button Tag="violet" Content="Фиолет" Click="Theme_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="field" Content="Поле" Click="Theme_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="ice" Content="Лёд" Click="Theme_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="ember" Content="Жар" Click="Theme_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="ink" Content="Чернила" Click="Theme_Click" Style="{StaticResource ChoiceButton}"/>
+              </WrapPanel>
+              <TextBlock Text="Главная панель остаётся в этом тёмно-зелёном виде. Стили ниже меняют страницу настроек." Foreground="#8AA3B5" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,10"/>
+              <WrapPanel x:Name="WallpaperChoices">
+                <Button Tag="nebula" Content="Туман" Click="Wallpaper_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="mesh" Content="Сетка" Click="Wallpaper_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="rings" Content="Кольца" Click="Wallpaper_Click" Style="{StaticResource ChoiceButton}"/>
+              </WrapPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Button Content="СВОЙ ФАЙЛ" Click="WallpaperFile_Click" Style="{StaticResource GhostButton}" Margin="0,0,10,0"/>
+                <TextBlock x:Name="WallpaperFileName" Text="файл не выбран" VerticalAlignment="Center" Foreground="#8AA3B5"/>
+              </StackPanel>
+              <WrapPanel x:Name="SoundChoices" Margin="0,0,0,8">
+                <Button Tag="off" Content="Тихо" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="click" Content="Щелчок" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="tone" Content="Тон" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
+                <Button Tag="pulse" Content="Пульс" Click="Sound_Click" Style="{StaticResource ChoiceButton}"/>
+              </WrapPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <WrapPanel x:Name="FrameChoices" VerticalAlignment="Center">
+                  <Button Tag="round" Content="Скругление" Click="Frame_Click" Style="{StaticResource ChoiceButton}"/>
+                  <Button Tag="circle" Content="Круг" Click="Frame_Click" Style="{StaticResource ChoiceButton}"/>
+                  <Button Tag="sharp" Content="Квадрат" Click="Frame_Click" Style="{StaticResource ChoiceButton}"/>
+                </WrapPanel>
+                <Grid Width="28" Height="28" Margin="8,0,0,8" Clip="{Binding IconClip, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <Image x:Name="FramePreview" Width="28" Height="28"/>
+                </Grid>
+              </StackPanel>
+              <TextBlock Text="Ключ Gemini" Foreground="#8AA3B5" Margin="0,8,0,8"/>
+              <TextBox x:Name="GeminiKeyBox" LostFocus="GeminiKeyBox_LostFocus"/>
+              <StackPanel x:Name="EmblemChoices" Orientation="Horizontal" Margin="0,12,0,0">
+                <Button Tag="prism" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
+                  <Image x:Name="EmblemPrism" Width="36" Height="36"/>
+                </Button>
+                <Button Tag="bolt" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
+                  <Image x:Name="EmblemBolt" Width="36" Height="36"/>
+                </Button>
+                <Button Tag="ring" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
+                  <Image x:Name="EmblemRing" Width="36" Height="36"/>
+                </Button>
+                <Button Tag="glyph" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
+                  <Image x:Name="EmblemGlyph" Width="36" Height="36"/>
+                </Button>
+              </StackPanel>
             </StackPanel>
-
-            <TextBlock Text="Ключ Gemini" Foreground="{DynamicResource Moss}" Margin="0,8,0,8"/>
-            <TextBox x:Name="GeminiKeyBox" LostFocus="GeminiKeyBox_LostFocus"/>
-            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Moss}" FontSize="12" Margin="0,6,0,14"
-                       Text="Бесплатный ключ из Google AI Studio. Нужен только для текстовой диагностики разгона. В журнал не пишется."/>
-
-            <TextBlock Text="Значок приложения" Foreground="{DynamicResource Moss}" Margin="0,4,0,8"/>
-            <StackPanel x:Name="EmblemChoices" Orientation="Horizontal">
-              <Button Tag="prism" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
-                <Image x:Name="EmblemPrism" Width="36" Height="36"/>
-              </Button>
-              <Button Tag="bolt" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
-                <Image x:Name="EmblemBolt" Width="36" Height="36"/>
-              </Button>
-              <Button Tag="ring" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
-                <Image x:Name="EmblemRing" Width="36" Height="36"/>
-              </Button>
-              <Button Tag="glyph" Click="Emblem_Click" Style="{StaticResource ChoiceButton}" Width="64" Height="64" Padding="8">
-                <Image x:Name="EmblemGlyph" Width="36" Height="36"/>
-              </Button>
-            </StackPanel>
-          </StackPanel>
-        </Border>
-      </StackPanel>
-    </ScrollViewer>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
   </Grid>
 </Window>

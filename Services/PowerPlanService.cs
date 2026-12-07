@@ -7,6 +7,7 @@ namespace GameBoost.Services;
 public sealed class PowerPlanService
 {
     public static readonly Guid HighPerformance = new("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c");
+    public static readonly Guid UltimatePerformance = new("e9a42b02-d5df-448d-aa00-03f14749eb61");
 
     public Guid GetActive()
     {
@@ -42,6 +43,12 @@ public sealed class PowerPlanService
 
     public Guid ActivateHighPerformance()
     {
+        var ultimate = TryActivate(UltimatePerformance);
+        if (ultimate is Guid strongest)
+        {
+            return strongest;
+        }
+
         var schemes = EnumerateSchemes();
         if (schemes.Contains(HighPerformance))
         {
@@ -55,6 +62,34 @@ public sealed class PowerPlanService
         {
             throw new InvalidOperationException(
                 "Схема «Высокая производительность» не найдена, и Windows не дала создать её копию.");
+        }
+
+        try
+        {
+            var created = Marshal.PtrToStructure<Guid>(createdPointer);
+            SetActive(created);
+            return created;
+        }
+        finally
+        {
+            LocalFree(createdPointer);
+        }
+    }
+
+    private Guid? TryActivate(Guid source)
+    {
+        var schemes = EnumerateSchemes();
+        if (schemes.Contains(source))
+        {
+            SetActive(source);
+            return source;
+        }
+
+        var copy = source;
+        var status = PowerDuplicateScheme(IntPtr.Zero, ref copy, out var createdPointer);
+        if (status != 0 || createdPointer == IntPtr.Zero)
+        {
+            return null;
         }
 
         try
