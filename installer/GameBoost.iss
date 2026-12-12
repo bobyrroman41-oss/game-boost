@@ -24,7 +24,7 @@ SetupLogging=yes
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"; GroupDescription: "Ярлыки:"; Flags: checkedonce
+Name: "desktopicon"; Description: "Ярлык GameBoost на главном экране"; GroupDescription: "Ярлыки:"
 
 [Files]
 Source: "stage\GameBoost.exe"; DestDir: "{app}"; Flags: ignoreversion
