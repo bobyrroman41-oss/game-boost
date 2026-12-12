@@ -1,6 +1,8 @@
 bin/
 obj/
 publish/
+installer/stage/
+installer/output/
 publish-bw/
 artifacts-bw/
 bin-bw/

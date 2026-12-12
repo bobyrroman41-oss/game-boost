@@ -24,6 +24,8 @@ public static class ProcessCatalog
         "EasyAntiCheat_Setup", "start_protected_game"
     };
 
+    public static bool IsProtected(string name) => Protected.Contains(name);
+
     public static readonly string[] SuggestedQuiet =
     [
         "Discord", "Spotify", "Telegram", "chrome", "msedge", "opera", "firefox",

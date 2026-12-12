@@ -4,11 +4,13 @@ using System.Diagnostics;
 using System.IO;
 using System.Management;
 using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using GameBoost.Models;
 using GameBoost.Services;
@@ -75,11 +77,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RestoreExitBox.IsChecked = _settings.RestoreOnExit;
         RustProfileBox.IsChecked = _settings.RustProfile;
         SessionExtrasBox.IsChecked = _settings.SessionExtras;
-        GeminiKeyBox.Text = _settings.GeminiKey ?? "";
-        if (!string.IsNullOrWhiteSpace(_settings.WallpaperPath))
-        {
-            WallpaperFileName.Text = Path.GetFileName(_settings.WallpaperPath);
-        }
 
         ApplyGamePath(_settings.GamePath);
         ApplyLook();
@@ -89,14 +86,123 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += OnTick;
         _timer.Start();
+        SourceInitialized += (_, _) =>
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            HwndSource.FromHwnd(handle)?.AddHook(KeepInsideWorkArea);
+            FitToWorkArea();
+        };
         Loaded += async (_, _) =>
         {
+            FitToWorkArea();
             await ReloadProcesses();
             ShowCpuRam(_monitor.Read());
             _ = ReadHardwareNames();
             _uiReady = true;
             Log("Панель обновлена. Стиль, обои, звук и оптимизация — в меню слева.");
         };
+    }
+
+    private void FitToWorkArea()
+    {
+        var area = SystemParameters.WorkArea;
+        MaxWidth = area.Width;
+        MaxHeight = area.Height;
+        if (Width > area.Width)
+        {
+            Width = area.Width;
+        }
+
+        if (Height > area.Height)
+        {
+            Height = area.Height;
+        }
+
+        if (Left < area.Left)
+        {
+            Left = area.Left;
+        }
+
+        if (Top < area.Top)
+        {
+            Top = area.Top;
+        }
+
+        if (Left + Width > area.Right)
+        {
+            Left = Math.Max(area.Left, area.Right - Width);
+        }
+
+        if (Top + Height > area.Bottom)
+        {
+            Top = Math.Max(area.Top, area.Bottom - Height);
+        }
+    }
+
+    private IntPtr KeepInsideWorkArea(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int wmGetMinMaxInfo = 0x0024;
+        if (msg != wmGetMinMaxInfo)
+        {
+            return IntPtr.Zero;
+        }
+
+        var monitor = MonitorFromWindow(hwnd, 2);
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(monitor, ref info))
+        {
+            return IntPtr.Zero;
+        }
+
+        var limits = Marshal.PtrToStructure<MinMaxInfo>(lParam);
+        limits.MaxPosition.X = info.Work.Left - info.Monitor.Left;
+        limits.MaxPosition.Y = info.Work.Top - info.Monitor.Top;
+        limits.MaxSize.X = info.Work.Right - info.Work.Left;
+        limits.MaxSize.Y = info.Work.Bottom - info.Work.Top;
+        Marshal.StructureToPtr(limits, lParam, true);
+        handled = true;
+        return IntPtr.Zero;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MinMaxInfo
+    {
+        public PointInt Reserved;
+        public PointInt MaxSize;
+        public PointInt MaxPosition;
+        public PointInt MinTrackSize;
+        public PointInt MaxTrackSize;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PointInt
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RectInt
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MonitorInfo
+    {
+        public int Size;
+        public RectInt Monitor;
+        public RectInt Work;
+        public uint Flags;
     }
 
     private async void OnTick(object? sender, EventArgs e)
@@ -475,10 +581,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Theme_Click(object sender, RoutedEventArgs e) => ChooseAppearance(sender, id => _settings.ThemeId = id);
 
-    private void Design_Click(object sender, RoutedEventArgs e) => ChooseAppearance(sender, id => _settings.DesignId = id);
-
-    private void Wallpaper_Click(object sender, RoutedEventArgs e) => ChooseAppearance(sender, id => _settings.WallpaperId = id);
-
     private void Sound_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string id })
@@ -507,30 +609,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private void Emblem_Click(object sender, RoutedEventArgs e) => ChooseAppearance(sender, id => _settings.EmblemId = id);
-
-    private void WallpaperFile_Click(object sender, RoutedEventArgs e)
-    {
-        Tap();
-        var dialog = new OpenFileDialog
-        {
-            Filter = "Картинки|*.png;*.jpg;*.jpeg;*.bmp",
-            Title = "Обои главного экрана"
-        };
-        if (dialog.ShowDialog(this) != true)
-        {
-            return;
-        }
-
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameBoost");
-        Directory.CreateDirectory(folder);
-        var dest = Path.Combine(folder, "wallpaper" + Path.GetExtension(dialog.FileName));
-        File.Copy(dialog.FileName, dest, true);
-        _settings.WallpaperPath = dest;
-        _settings.WallpaperId = "custom";
-        WallpaperFileName.Text = Path.GetFileName(dialog.FileName);
-        ApplyLook();
-        SaveSettings();
-    }
 
     private async void ApplyRust_Click(object sender, RoutedEventArgs e)
     {
@@ -736,10 +814,27 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
-    private void GeminiKeyBox_LostFocus(object sender, RoutedEventArgs e)
+    private async void TrimRam_Click(object sender, RoutedEventArgs e)
     {
-        _settings.GeminiKey = string.IsNullOrWhiteSpace(GeminiKeyBox.Text) ? null : GeminiKeyBox.Text.Trim();
-        SaveSettings();
+        Tap();
+        TrimRamButton.IsEnabled = false;
+        try
+        {
+            var game = string.IsNullOrWhiteSpace(_settings.GamePath)
+                ? null
+                : Path.GetFileNameWithoutExtension(_settings.GamePath);
+            var note = await Task.Run(() => MemoryTrim.Release(game));
+            Log(note);
+            ShowCpuRam(_monitor.Read());
+        }
+        catch (Exception ex)
+        {
+            Log("Память не очистилась: " + ex.Message);
+        }
+        finally
+        {
+            TrimRamButton.IsEnabled = true;
+        }
     }
 
     private void ShowCpuRam(MachineLoad load)
@@ -825,8 +920,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         UpdateClip();
         PaintOrb();
         Mark(ThemeChoices, theme.Id);
-        Mark(DesignChoices, _settings.DesignId);
-        Mark(WallpaperChoices, _settings.WallpaperId);
         Mark(SoundChoices, _settings.SoundId);
         Mark(FrameChoices, _settings.IconFrame);
         Mark(EmblemChoices, _settings.EmblemId);
@@ -1012,11 +1105,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         var points = new PointCollection();
+        var width = line.ActualWidth > 10 ? line.ActualWidth : 160;
         var index = 0;
+        var count = Math.Max(history.Count - 1, 1);
         foreach (var sample in history)
         {
-            var y = 34 - Math.Clamp(sample, 0, 100) / 100d * 32;
-            points.Add(new Point(index * 7, y));
+            var x = width * index / count;
+            var y = 32 - Math.Clamp(sample, 0, 100) / 100d * 28;
+            points.Add(new Point(x, y));
             index++;
         }
 
