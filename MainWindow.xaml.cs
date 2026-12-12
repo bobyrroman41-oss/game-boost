@@ -425,7 +425,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
             var notes = await Task.Run(() => _settings.RustProfile
                 ? RustTune.Apply(_settings.GamePath)
-                : MachineTune.Apply());
+                : MachineTune.Apply(_settings.GamePath));
             foreach (var note in notes)
             {
                 Log(note);

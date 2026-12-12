@@ -82,7 +82,7 @@ public static class RustTune
             notes.Add("Rust сейчас запущен. Закрой его и нажми Старт снова, иначе игра затрёт новые настройки при выходе.");
         }
 
-        notes.AddRange(MachineTune.Apply());
+        notes.AddRange(MachineTune.Apply(gamePath));
         notes.Add(WriteGraphics(gamePath));
         notes.Add("Память не разгонялась: частоту и напряжение модулей меняют только в BIOS.");
         return notes;
@@ -108,14 +108,17 @@ public static class RustTune
 
     public static string RevertRuntime()
     {
-        if (_previousPowerLimit is not double watts)
+        var notes = new List<string>();
+        if (_previousPowerLimit is double watts)
         {
-            return "Лимит видеокарты не менялся.";
+            notes.Add(SetPowerLimit(watts));
+            _previousPowerLimit = null;
         }
 
-        var note = SetPowerLimit(watts);
-        _previousPowerLimit = null;
-        return note;
+        notes.AddRange(MachineTune.Revert());
+        return notes.Count == 0
+            ? "Лимит видеокарты не менялся."
+            : string.Join(" ", notes);
     }
 
     public static string RaiseNvidiaPower() => RaiseGpuPower();
